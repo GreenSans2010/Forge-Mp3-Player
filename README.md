@@ -73,12 +73,7 @@
    pip install -e .
    ```
 
-3. **Запуск в режиме разработки:**
-   ```bash
-   flet run
-   ```
-
-4. **Сборка `.apk` для Android:**
+3. **Сборка `.apk` для Android:**
    ```bash
    flet build apk .
    ```
