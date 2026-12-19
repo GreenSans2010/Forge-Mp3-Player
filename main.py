@@ -6,6 +6,7 @@ import flet_permission_handler as fph
 from files import list_dir_fale, scan_fales
 
 
+# читаем логотип из assets, если файла нет — пустые байты
 def imeg() -> bytes:
     base_dir = Path(__file__).resolve().parent
     asset_path = base_dir / "assets" / "forge.png"
@@ -23,6 +24,7 @@ async def main(page: ft.Page):
     AUDIO_EXTS = (".mp3", ".wav", ".ogg", ".flac", ".m4a")
     DEFAULT_MUSIC_DIR = "/storage/emulated/0/Music"
 
+    # сервисы flet
     dir_picker = ft.FilePicker()
     page.services.append(dir_picker)
 
@@ -34,11 +36,12 @@ async def main(page: ft.Page):
         spacing=5,
     )
 
+    # состояние плеера
     current_files: list[Path] = []
     current_index: int = -1
     dragging = False
 
-    
+    # всё время в мс, чтобы не плясать с разными типами
     def to_ms(val) -> int:
         if isinstance(val, (int, float)):
             return int(val)
@@ -53,21 +56,14 @@ async def main(page: ft.Page):
         m, s = divmod(ms // 1000, 60)
         return f"{m:02d}:{s:02d}"
 
+    # трек загрузился — ставим максимум слайдера
     async def on_duration(e):
         dur_ms = to_ms(e.duration)
         progress_slider.max = max(dur_ms, 1)
         minutes.value = fmt(dur_ms)
         page.update()
 
-    async def on_position(e):
-        if dragging:
-            return
-        pos_ms = to_ms(e.position)
-        progress_slider.value = min(pos_ms, progress_slider.max)
-        minutes_pass.value = fmt(pos_ms)
-        page.update()
-
-
+    # позиция меняется — двигаем ползунок (если юзер сам не тащит)
     async def on_position(e):
         if dragging:
             return
@@ -79,10 +75,12 @@ async def main(page: ft.Page):
         nonlocal dragging
         dragging = True
 
+    # пока тащим — просто показываем время
     def on_slide(e):
         minutes_pass.value = fmt(e.control.value)
         minutes_pass.update()
 
+    # отпустили — сикаем
     async def drag_end(e):
         nonlocal dragging
         dragging = False
@@ -95,6 +93,7 @@ async def main(page: ft.Page):
     )
     page.services.append(audio)
 
+    # врубаем трек по индексу
     async def play_track(index: int):
         nonlocal current_index
         if not current_files or not (0 <= index < len(current_files)):
@@ -107,6 +106,7 @@ async def main(page: ft.Page):
         progress_slider.value = 0
         minutes_pass.value = "00:00"
 
+        # кнопка сразу становится "пауза"
         play_peuse_treck.data = True
         play_peuse_treck.icon = ft.Icons.PAUSE
         play_peuse_treck.icon_size = 70
@@ -115,12 +115,13 @@ async def main(page: ft.Page):
         try:
             audio.src = str(track)
             audio.update()
-            await asyncio.sleep(0.1)
+            await asyncio.sleep(0.1)  # даём flet'у подхватить src
             await audio.play()
         except Exception as ex:
             name_treck.value = f"Ошибка: {ex}"
             page.update()
 
+    # тыкнули по треку в списке — играем и прыгаем на вкладку плеера
     async def on_row_click(e: ft.ControlEvent):
         chosen_file = e.control.data
         if chosen_file in current_files:
@@ -151,6 +152,7 @@ async def main(page: ft.Page):
 
         e.control.update()
 
+    # листаем по кругу
     async def on_next_track(e):
         if current_files:
             next_idx = (current_index + 1) % len(current_files)
@@ -170,10 +172,12 @@ async def main(page: ft.Page):
         await ft.SharedPreferences().set("theme", mode)
         page.update()
 
+    # подсветка активной кнопки темы
     def mark_active(mode):
         dark.bgcolor = ft.Colors.PRIMARY_CONTAINER if mode == "dark" else None
         light.bgcolor = ft.Colors.PRIMARY_CONTAINER if mode == "light" else None
 
+    # перерисовать список треков
     def update_files_list(files: list[Path]):
         nonlocal current_files
         current_files = files
@@ -188,6 +192,7 @@ async def main(page: ft.Page):
                 )
             )
 
+    # на андроиде без этого не почитаем музыку
     async def request_android_permissions():
         try:
             await ph.request(fph.Permission.AUDIO)
@@ -202,6 +207,7 @@ async def main(page: ft.Page):
             update_files_list(foud_files)
         page.update()
 
+    # переключение вкладок снизу
     def check(e):
         selected = e.control.selected_index
         mysic_con.visible = selected == 0
@@ -271,6 +277,7 @@ async def main(page: ft.Page):
     minutes_pass = ft.Text(value="00:00")
     minutes = ft.Text(value="00:00")
 
+    # вкладка плеера
     mysic_con = ft.Container(
         expand=True,
         padding=5,
@@ -307,6 +314,7 @@ async def main(page: ft.Page):
         on_click=select_folder_click,
     )
 
+    # вкладка со списком треков
     mysic_failes = ft.Container(
         expand=True,
         visible=False,
@@ -346,6 +354,7 @@ async def main(page: ft.Page):
         on_click=set_theme,
     )
 
+    # вкладка настроек
     mysic_sittengs = ft.Container(
         expand=True,
         visible=False,
@@ -381,7 +390,7 @@ async def main(page: ft.Page):
         mysic_sittengs,
     )
 
-    
+    # достаём сохранённую тему
     saved = await ft.SharedPreferences().get("theme") or "light"
     page.theme_mode = (
         ft.ThemeMode.DARK if saved == "dark" else ft.ThemeMode.LIGHT
@@ -389,6 +398,7 @@ async def main(page: ft.Page):
     mark_active(saved)
     page.update()
 
+    # сразу пробуем подтянуть музыку из стандартной папки
     await request_android_permissions()
     initial_files = scan_fales(DEFAULT_MUSIC_DIR, AUDIO_EXTS)
     if initial_files:
@@ -398,4 +408,3 @@ async def main(page: ft.Page):
 
 if __name__ == "__main__":
     ft.run(main, assets_dir="assets")
-
