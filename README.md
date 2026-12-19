@@ -1,7 +1,6 @@
 <div align="center">
   <img src="assets/icon.png" alt="Forge Mp3 Player Logo" width="160" />
   <h1>
-    <img src="assets/forge.png" alt="Icon" width="36" align="center" />
     Forge Mp3 Player
   </h1>
   <p>Лёгкий и минималистичный локальный аудиоплеер для Android, написанный на Python и Flet.</p>
