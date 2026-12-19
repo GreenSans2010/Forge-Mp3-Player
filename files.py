@@ -2,8 +2,10 @@ from pathlib import Path
 import flet as ft
 
 
+# тупо обходим папку и оставляем только аудиофайлы
 def scan_fales(dir_path: str, extensions: tuple[str, ...]) -> list[Path]:
     target_dir = Path(dir_path)
+    # нет папки или это не папка — пусто
     if not target_dir.exists() or not target_dir.is_dir():
         return []
     return [
@@ -13,6 +15,8 @@ def scan_fales(dir_path: str, extensions: tuple[str, ...]) -> list[Path]:
     ]
 
 
+# открываем диалог выбора папки и сразу сканируем её
+# возвращаем (путь, список треков), либо (None, []) если отменили
 async def list_dir_fale(
     picker: ft.FilePicker, extensions: tuple[str, ...]
 ) -> tuple[str | None, list[Path]]:
