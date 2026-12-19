@@ -1,0 +1,28 @@
+[project]
+name = "forge_mp3_player"
+version = "0.1.0"
+description = "Forge Mp3 Player"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "flet",
+    "flet-audio",
+    "flet-permission-handler",
+]
+
+
+[tool.flet]
+org = "com.ivan"
+product = "Forge Mp3 Player"
+company = "Ivan"
+copyright = "Copyright (C) 2026 by Ivan"
+
+[tool.flet.app]
+path = "."
+
+[tool.flet.android.adaptive_icon]
+background = "#1E2229"
+
+[tool.flet.android.permission]
+"android.permission.READ_MEDIA_AUDIO" = true
+"android.permission.READ_EXTERNAL_STORAGE" = true
