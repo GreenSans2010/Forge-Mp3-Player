@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Forge Mp3 Player"
 readme = "README.md"
 requires-python = ">=3.10"
+# то, что реально тянем
 dependencies = [
     "flet",
     "flet-audio",
@@ -11,18 +12,23 @@ dependencies = [
 ]
 
 
+# инфа для сборки под андроид/десктоп
 [tool.flet]
-org = "com.ivan"
-product = "Forge Mp3 Player"
+org = "com.ivan"                     # префикс package name
+product = "Forge Mp3 Player"         # имя приложения
 company = "Ivan"
 copyright = "Copyright (C) 2026 by Ivan"
 
+# где лежит код (корень проекта)
 [tool.flet.app]
 path = "."
 
+# цвет фона адаптивной иконки
 [tool.flet.android.adaptive_icon]
 background = "#1E2229"
 
+# разрешения, которые просим у андроида
+# READ_MEDIA_AUDIO — android 13+, READ_EXTERNAL_STORAGE — для старых
 [tool.flet.android.permission]
 "android.permission.READ_MEDIA_AUDIO" = true
 "android.permission.READ_EXTERNAL_STORAGE" = true
