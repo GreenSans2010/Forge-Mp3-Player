@@ -67,7 +67,7 @@
 ### 1. Клонирование репозитория
 
 ```bash
-git clone https://github.com
+git clone https://github.com/GreenSans2010/Forge-Mp3-Player.git
 cd Forge-Mp3-Player
 ```
 
